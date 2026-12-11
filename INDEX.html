@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>농사직설 · 작물 닥터</title>
+<style>
+:root{--bg:#f1f8f4;--card:#fff;--tx:#16302a;--mut:#5f7a72;--ac:#1e8f6e;--acx:#fff;--bd:#d6e9df;--ring:rgba(255,255,255,.65);--warn:#8a5300;--warnbg:#fff1d6;--bad:#a3261d;--ok:#1b7a50;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c18;--card:#172a24;--tx:#e5f3ec;--mut:#9bb8ac;--ac:#4fc79b;--acx:#07231a;--bd:#27443a;--ring:rgba(255,255,255,.08);--warn:#f1c27a;--warnbg:#3a2f14;--bad:#ff9a92;--ok:#7fd6b0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1c18;--card:#172a24;--tx:#e5f3ec;--mut:#9bb8ac;--ac:#4fc79b;--acx:#07231a;--bd:#27443a;--ring:rgba(255,255,255,.08);--warn:#f1c27a;--warnbg:#3a2f14;--bad:#ff9a92;--ok:#7fd6b0;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.5;background:radial-gradient(120% 55% at 50% 0%,rgba(92,201,140,.25),transparent 65%),var(--bg);background-color:var(--bg)}
+#app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:10px;padding:14px 20px 2px}
+.top svg{width:36px;height:36px;color:var(--ac);flex:none}
+.top b{display:block;font-size:18px;letter-spacing:-.02em;line-height:1.15}
+.top small{font-size:10px;color:var(--mut);letter-spacing:.18em}
+.pg{display:none;padding:0 18px}
+[data-v="home"] #home{display:flex;flex-direction:column;flex:1}
+[data-v="result"] #out,[data-v="log"] #logsec,[data-v="soon"] #soon,[data-v="help"] #help,[data-v="comm"] #comm{display:block}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:22px 0 14px;min-height:0}
+#camBtn{--s:clamp(160px,30dvh,236px);width:var(--s);height:var(--s);flex:none;position:relative;border:0;border-radius:50%;color:#fff;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:linear-gradient(160deg,#5cc98c 0%,#25a383 50%,#167a80 100%);box-shadow:0 18px 44px rgba(22,122,128,.36),0 0 0 12px var(--ring),0 0 0 26px rgba(92,201,140,.18)}
+#camBtn:before{content:"";position:absolute;inset:9px;border-radius:50%;border:1.5px solid rgba(255,255,255,.42)}
+#camBtn:active{transform:scale(.97)}
+#camBtn svg{width:calc(var(--s)*.3);height:calc(var(--s)*.3)}
+#camBtn b{font-size:calc(var(--s)*.095);line-height:1.25;font-weight:700;letter-spacing:-.02em}
+#camBtn small{font-size:max(11px,calc(var(--s)*.055));opacity:.9}
+@media (prefers-reduced-motion:no-preference){#camBtn{animation:pulse 3.4s ease-in-out infinite}}
+@keyframes pulse{50%{transform:scale(1.025)}}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:99px;background:var(--card);color:var(--ac);font-size:16px;font-weight:600;cursor:pointer;border:1px solid var(--bd);box-shadow:0 6px 18px rgba(20,100,80,.12)}
+.pill svg{width:22px;height:22px;flex:none}
+.pill:active{transform:scale(.97)}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 8px;font-weight:700;font-size:16px}
+.sec-h button{border:0;background:none;color:var(--mut);font-size:13px;font-family:inherit;cursor:pointer}
+#recent{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px}
+.rc{flex:none;width:210px;display:flex;gap:10px;background:var(--card);border-radius:16px;padding:10px;box-shadow:0 4px 14px rgba(20,80,60,.1);cursor:pointer}
+.rc img{width:58px;height:58px;border-radius:12px;object-fit:cover;flex:none;background:var(--bd)}
+.rc div{min-width:0;flex:1;font-size:12px}
+.rc b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{height:5px;border-radius:99px;background:var(--bd);margin:5px 0 3px;overflow:hidden}
+.mini i,.bar i{display:block;height:100%;background:var(--ac)}
+.empty{width:100%;border:1.5px dashed var(--bd);border-radius:16px;padding:16px;text-align:center;color:var(--mut);font-size:13px}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 8px 24px rgba(20,80,60,.1);margin:12px 0}
+.ttl{font-size:20px;margin:16px 2px 0}
+.rimg{width:100%;max-height:230px;object-fit:cover;border-radius:16px;margin-bottom:12px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid var(--bd)}
+.st{font-weight:600}
+.t-ok{color:var(--ok)}.t-warn{color:var(--warn)}.t-bad{color:var(--bad)}
+h2{font-size:15px;margin:14px 0 4px}
+ul{margin:4px 0 0;padding-left:20px}
+.bar{height:8px;border-radius:99px;background:var(--bd);overflow:hidden;margin-top:6px}
+.retake{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.note{font-size:12px;color:var(--mut);margin-top:12px}
+.msg{font-size:15px;color:var(--mut);text-align:center;padding:10px 0;margin:0}
+.btn{display:block;width:100%;margin-top:14px;padding:14px;border-radius:99px;border:1.5px solid var(--ac);background:var(--ac);color:var(--acx);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ac)}
+.item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}
+.item:first-child{border-top:0}
+.item img{width:66px;height:66px;object-fit:cover;border-radius:12px;flex:none}
+.it{flex:1;min-width:0;font-size:14px}
+.dt{color:var(--mut);font-size:12px}
+.it input{width:100%;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:14px;font-family:inherit}
+.del{border:0;background:transparent;color:var(--mut);font-size:13px;cursor:pointer;font-family:inherit}
+input[type=file]{display:none}
+#tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;display:flex;z-index:5;background:var(--card);border-top:1px solid var(--bd);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+#tabs button{flex:1;border:0;background:transparent;color:var(--mut);font-family:inherit;font-size:11px;font-weight:600;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+#tabs svg{width:23px;height:23px}
+#tabs button.on{color:var(--ac)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ta{width:100%;margin-top:10px;border:1px solid var(--bd);border-radius:12px;padding:10px;font-family:inherit;font-size:13px;background:var(--card);color:var(--tx)}
+#tabs button{font-size:10.5px;letter-spacing:-.03em}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px}
+.chips button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:99px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.chips button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.hc{background:var(--card);border-radius:20px;padding:16px;margin:0 0 12px;box-shadow:0 6px 18px rgba(20,80,60,.09)}
+.hct{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.hcat{font-size:12px;font-weight:700;color:var(--ac)}
+.hdue{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--warnbg);color:var(--warn)}
+.hdue.over{background:var(--bd);color:var(--mut)}
+.hdue.ok{background:rgba(30,143,110,.13);color:var(--ok)}
+.hct2{display:block;font-size:17px;line-height:1.35}
+.hs{margin:6px 0 8px;font-size:14px;color:var(--mut)}
+.hc dl{margin:0;font-size:13px}
+.hc dt{font-weight:700;margin-top:8px}
+.hc dd{margin:2px 0 0;color:var(--mut)}
+.hl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hl a{display:inline-block;padding:8px 14px;border-radius:99px;border:1px solid var(--ac);color:var(--ac);font-size:13px;font-weight:600;text-decoration:none}
+.chips2{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px}
+.chips2 button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--mut);border-radius:99px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.chips2 button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.fi{display:block;width:100%;padding:12px;margin-top:10px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-family:inherit;font-size:15px}
+textarea.fi{resize:vertical;min-height:140px}
+.pw{white-space:pre-wrap;word-break:break-word;margin:8px 0;font-size:15px}
+.langsel{margin-left:auto;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 10px;font-family:inherit;font-size:12px}
+#camBtn b{text-wrap:balance}
+</style>
+</head>
+<body>
+<div id="app" data-v="home">
+<header class="top"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 30C8 15 18 8 34 8c0 16-7 26-20 26"/><path d="M8 30c4-8 9-12 16-15"/><circle cx="30" cy="31" r="7"/><path d="M35 36l7 7"/></svg><div><b>농사직설</b><small>CROP DOCTOR</small></div><select id="lang" class="langsel" aria-label="Language"><option>한국어</option><option>English</option><option>日本語</option><option>中文</option><option>Tiếng Việt</option></select></header>
+
+<section id="home" class="pg">
+<div class="stage">
+<button id="camBtn" type="button"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 30C8 15 18 8 34 8c0 16-7 26-20 26"/><path d="M8 30c4-8 9-12 16-15"/><circle cx="30" cy="31" r="8"/><path d="M36 37l7 7"/><path d="M30 27v8M26 31h8"/></svg><b>작물상태 진단하기</b><small>탭하여 시작</small></button>
+<label class="pill" for="alb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg><span>저장된 사진 진단</span></label>
+</div>
+<div class="sec-h"><span>최근 진단 기록</span><button id="more" type="button">전체 보기</button></div>
+<div id="recent"></div>
+</section>
+
+<section id="out" class="pg" aria-live="polite"></section>
+<section id="logsec" class="pg"><h2 class="ttl">영농일지</h2><div id="log" class="card"></div><p class="note">기록은 이 기기의 이 브라우저에만 저장돼요. 최근 30건까지 보관해요.</p></section>
+<section id="help" class="pg"><h2 class="ttl">농사도움정보</h2><p class="note" style="margin:4px 2px 10px">기준일 2026.12.05 · 농림축산식품부 등 공공기관 발표를 바탕으로 정리했어요. 신청 전에는 반드시 공식 공고 원문을 확인하세요.</p>
+<div class="chips"><button class="on" data-f="all" type="button">전체</button><button data-f="open" type="button">신청·사용 기한</button><button data-f="run" type="button">지급·진행</button><button data-f="plan" type="button">예정·참고</button></div>
+<div id="hlist"></div>
+<div class="card"><h2 style="margin-top:0">공식 사이트 바로가기</h2><div class="hl" style="margin-top:8px"><a href="https://www.mafra.go.kr" target="_blank" rel="noopener noreferrer">농림축산식품부</a><a href="https://uni.agrix.go.kr" target="_blank" rel="noopener noreferrer">농림사업정보시스템</a><a href="https://youngfarmer.greendaero.go.kr" target="_blank" rel="noopener noreferrer">탄탄대로(청년농)</a><a href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24</a></div><p class="note">문의: 농림축산식품부 콜센터 1334 · 관할 읍·면·동 행정복지센터</p></div></section>
+<section id="comm" class="pg">
+<div id="cList">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><h2 class="ttl" style="margin:0 2px">커뮤니티</h2><button id="cwrite" class="btn" type="button" style="width:auto;margin:0;padding:9px 20px;font-size:14px">글쓰기</button></div>
+<div class="chips2" id="cchips" style="margin-top:10px"><button class="on" data-c="all" type="button">전체</button><button data-c="질문" type="button">질문</button><button data-c="정보 공유" type="button">정보 공유</button><button data-c="병해충" type="button">병해충</button><button data-c="자유" type="button">자유</button></div>
+<p id="cmsg" class="note" style="margin:0 2px 8px"></p>
+<div id="cposts"></div>
+</div>
+<div id="cNew" style="display:none"><div class="card"><h2 style="margin-top:0">새 글 쓰기</h2><select id="ncat" class="fi"><option value="질문">질문</option><option value="정보 공유">정보 공유</option><option value="병해충">병해충</option><option value="자유">자유</option></select><input id="ntitle" class="fi" maxlength="60" placeholder="제목 (60자 이내)"><textarea id="nbody" class="fi" maxlength="1000" rows="7" placeholder="내용을 적어 주세요 (1000자 이내)"></textarea><p id="nerr" class="note"></p><div class="two"><button id="ncancel" class="btn alt" type="button">취소</button><button id="nsave" class="btn" type="button">등록</button></div></div></div>
+<div id="cDet" style="display:none"></div>
+</section>
+<section id="soon" class="pg"><div class="card"><p id="soonmsg" class="msg"></p></div></section>
+
+<input id="cam" type="file" accept="image/*" capture="environment">
+<input id="alb" type="file" accept="image/*">
+
+<nav id="tabs">
+<button id="t1" class="on" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
+<button id="t2" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 8h6M9 12h6"/></svg>영농일지</button>
+<button id="th" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>농사도움정보</button>
+<button id="t3" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14c3 0 6 2 6 5"/></svg>커뮤니티</button>
+<button id="t4" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>마이</button>
+</nav>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var app=$("app"),out=$("out"),blob=null,purl="",job=0,KEY="nongsa-log";
+function use(n){return typeof claude==="undefined"?Promise.resolve(null):claude.use(n)}
+var LI=0,LN=["ko","en","ja","zh","vi"],LTG=["ko-KR","en-US","ja-JP","zh-CN","vi-VN"],LNM=["Korean","English","Japanese","Chinese (Simplified)","Vietnamese"],LT="ko-KR";
+var ROWS=[
+["홈","Home","ホーム","首页","Trang chủ"],
+["영농일지","Farm log","営農日誌","农事日志","Nhật ký"],
+["농사도움정보","Farm info","農業支援","农业援助","Hỗ trợ"],
+["커뮤니티","Community","コミュニティ","社区","Cộng đồng"],
+["마이","My","マイ","我的","Của tôi"],
+["작물상태 진단하기","Diagnose my crop","作物の状態を診断","诊断作物状态","Chẩn đoán cây trồng"],
+["탭하여 시작","Tap to start","タップして開始","点击开始","Chạm để bắt đầu"],
+["저장된 사진 진단","Diagnose a saved photo","保存した写真を診断","诊断已保存照片","Chẩn đoán ảnh đã lưu"],
+["최근 진단 기록","Recent diagnoses","最近の診断記録","最近诊断记录","Chẩn đoán gần đây"],
+["전체 보기","See all","すべて見る","查看全部","Xem tất cả"],
+["아직 진단 기록이 없어요. 위 버튼으로 첫 진단을 시작해 보세요.","No diagnoses yet. Tap the button above to start your first one.","まだ診断記録がありません。上のボタンで最初の診断を始めましょう。","还没有诊断记录。点击上方按钮开始第一次诊断。","Chưa có lịch sử chẩn đoán. Hãy nhấn nút phía trên để bắt đầu."],
+["아직 기록이 없어요. 진단하면 자동으로 쌓여요.","No records yet. They are saved automatically after each diagnosis.","まだ記録がありません。診断すると自動で保存されます。","还没有记录。诊断后会自动保存。","Chưa có bản ghi. Sau mỗi lần chẩn đoán sẽ tự động lưu."],
+["기록은 이 기기의 이 브라우저에만 저장돼요. 최근 30건까지 보관해요.","Records are stored only in this browser on this device. Up to the latest 30 are kept.","記録はこの端末のこのブラウザにのみ保存されます。最新30件まで保管します。","记录仅保存在此设备的此浏览器中，最多保留最近30条。","Bản ghi chỉ được lưu trong trình duyệt này trên thiết bị này. Giữ tối đa 30 bản gần nhất."],
+["메모 (예: 농약 살포, 물 줌)","Note (e.g. sprayed, watered)","メモ（例：農薬散布、水やり）","备注（例如：喷药、浇水）","Ghi chú (vd: phun thuốc, tưới nước)"],
+["삭제","Delete","削除","删除","Xóa"],
+["다시 진단하기","Diagnose again","もう一度診断","重新诊断","Chẩn đoán lại"],
+["작물을 살펴보고 있어요...","Examining your crop...","作物を確認しています...","正在查看作物...","Đang kiểm tra cây trồng..."],
+["의심되는 병해충","Suspected pest or disease","疑われる病害虫","疑似病虫害","Nghi ngờ sâu bệnh"],
+["진단 확신도 {0}%","Confidence {0}%","診断の確信度 {0}%","诊断把握度 {0}%","Độ tin cậy {0}%"],
+["대책","What to do","対策","对策","Biện pháp"],
+["농약 안내","Pesticide notes","農薬の案内","农药提示","Lưu ý về thuốc BVTV"],
+["결과 읽어주기","Read aloud","結果を読み上げ","朗读结果","Đọc kết quả"],
+["이미지로 저장","Save as image","画像で保存","保存为图片","Lưu thành ảnh"],
+["결과 공유","Share result","結果を共有","分享结果","Chia sẻ kết quả"],
+["AI 참고용 진단입니다. 농약은 등록 여부와 사용 기준(희석 배수, 횟수, 수확 전 사용 중단 시기)을 확인한 뒤 사용하세요.","AI-based reference only. Before using any pesticide, check that it is registered and follow its use limits (dilution, number of applications, days before harvest).","AIによる参考診断です。農薬は登録の有無と使用基準（希釈倍率、回数、収穫前使用中止時期）を確認してから使用してください。","仅为AI参考诊断。使用农药前请确认是否登记，并遵守使用标准（稀释倍数、次数、采收前停用期）。","Đây chỉ là chẩn đoán tham khảo của AI. Trước khi dùng thuốc BVTV, hãy kiểm tra đã đăng ký chưa và tuân thủ liều dùng (độ pha loãng, số lần, thời gian cách ly trước thu hoạch)."],
+["AI 참고용 진단입니다. 농약은 등록 여부와 사용 기준을 확인한 뒤 사용하세요.","AI-based reference only. Check registration and use limits before using any pesticide.","AIによる参考診断です。農薬は登録と使用基準を確認してから使用してください。","仅为AI参考诊断。使用农药前请确认登记和使用标准。","Chỉ là chẩn đoán tham khảo của AI. Hãy kiểm tra đăng ký và liều dùng trước khi dùng thuốc BVTV."],
+["정상","Healthy","正常","正常","Bình thường"],
+["주의","Caution","注意","注意","Cần chú ý"],
+["이상","Problem","異常","异常","Bất thường"],
+["판단불가","Unclear","判断不可","无法判断","Chưa xác định"],
+["작물 미확인","Unknown crop","作物不明","未识别作物","Chưa nhận diện"],
+["분석에 실패했어요. 잠시 후 다시 시도해 주세요.","Analysis failed. Please try again shortly.","分析に失敗しました。しばらくしてからもう一度お試しください。","分析失败，请稍后重试。","Phân tích thất bại. Vui lòng thử lại sau."],
+["AI 진단은 Claude 안에서 열은 화면에서만 작동해요. 외부 브라우저에서는 사용할 수 없어요.","AI diagnosis works only on a screen opened inside Claude. It is not available in an outside browser.","AI診断はClaude内で開いた画面でのみ動作します。外部ブラウザでは使えません。","AI诊断仅在Claude内打开的页面中可用，外部浏览器无法使用。","Chẩn đoán AI chỉ hoạt động khi mở trong Claude, không dùng được ở trình duyệt ngoài."],
+["요청이 많아요. 잠시 후 다시 시도해 주세요.","Too many requests. Please try again shortly.","リクエストが多すぎます。しばらくしてからお試しください。","请求过多，请稍后重试。","Quá nhiều yêu cầu. Vui lòng thử lại sau."],
+["사진을 열 수 없어요","Could not open the photo","写真を開けません","无法打开照片","Không mở được ảnh"],
+["저장했어요.","Saved.","保存しました。","已保存。","Đã lưu."],
+["이 화면에서는 저장할 수 없어요.","Saving is not available here.","この画面では保存できません。","此页面无法保存。","Không thể lưu ở màn hình này."],
+["이 앱에서는 저장할 수 없어요. 브라우저에서 열어 주세요.","Saving is not available in this app. Please open it in a browser.","このアプリでは保存できません。ブラウザで開いてください。","此应用无法保存，请在浏览器中打开。","Không thể lưu trong ứng dụng này. Hãy mở bằng trình duyệt."],
+["저장하지 못했어요. 잠시 후 다시 시도해 주세요.","Could not save. Please try again shortly.","保存できませんでした。しばらくしてからお試しください。","保存失败，请稍后重试。","Không lưu được. Vui lòng thử lại sau."],
+["결과를 복사했어요. 붙여넣어 보내세요.","Result copied. Paste it to send.","結果をコピーしました。貼り付けて送ってください。","已复制结果，粘贴后即可发送。","Đã sao chép kết quả. Dán để gửi."],
+["아래 글을 길게 눌러 복사하세요.","Long-press the text below to copy it.","下の文章を長押ししてコピーしてください。","请长按下方文字复制。","Nhấn giữ đoạn văn bên dưới để sao chép."],
+["기준일 2026.12.05 · 농림축산식품부 등 공공기관 발표를 바탕으로 정리했어요. 신청 전에는 반드시 공식 공고 원문을 확인하세요.","As of 2026.12.05 · Compiled from announcements by public agencies such as the Ministry of Agriculture. Always check the official notice before applying. These are Korean programs, so the cards are in Korean.","基準日 2026.12.05・農林畜産食品部など公的機関の発表をもとにまとめました。申請前に必ず公式の告示を確認してください。韓国の制度のため、カードの内容は韓国語です。","截至 2026.12.05 · 依据农林畜产食品部等公共机构公告整理。申请前请务必核对官方公告原文。这些是韩国的制度，卡片内容为韩语。","Tính đến 2026.12.05 · Tổng hợp từ thông báo của các cơ quan công như Bộ Nông nghiệp. Hãy luôn kiểm tra thông báo chính thức trước khi đăng ký. Đây là chính sách của Hàn Quốc nên nội dung thẻ bằng tiếng Hàn."],
+["전체","All","すべて","全部","Tất cả"],
+["신청·사용 기한","Deadlines","申請・使用期限","申请/使用期限","Hạn đăng ký/sử dụng"],
+["지급·진행","In progress","支給・進行中","发放/进行中","Đang thực hiện"],
+["예정·참고","Upcoming / info","予定・参考","预告/参考","Sắp tới / tham khảo"],
+["마감","Closed","締切","已截止","Đã hết hạn"],
+["진행 중","Ongoing","進行中","进行中","Đang diễn ra"],
+["참고","Info","参考","参考","Tham khảo"],
+["공식 사이트 바로가기","Official sites","公式サイト","官方网站","Trang chính thức"],
+["문의: 농림축산식품부 콜센터 1334 · 관할 읍·면·동 행정복지센터","Contact: Ministry of Agriculture call center 1334 · your local community service center","お問い合わせ：農林畜産食品部コールセンター 1334・管轄の行政福祉センター","咨询：农林畜产食品部呼叫中心 1334 · 辖区行政福利中心","Liên hệ: tổng đài Bộ Nông nghiệp 1334 · trung tâm hành chính phúc lợi địa phương"],
+["글쓰기","Write","投稿する","发帖","Viết bài"],
+["질문","Question","質問","提问","Hỏi đáp"],
+["정보 공유","Tips","情報共有","经验分享","Chia sẻ"],
+["병해충","Pests","病害虫","病虫害","Sâu bệnh"],
+["자유","General","自由","闲聊","Tự do"],
+["새 글 쓰기","New post","新規投稿","新帖子","Bài viết mới"],
+["제목 (60자 이내)","Title (max 60 characters)","タイトル（60文字以内）","标题（60字以内）","Tiêu đề (tối đa 60 ký tự)"],
+["내용을 적어 주세요 (1000자 이내)","Write your post (max 1000 characters)","内容を入力してください（1000文字以内）","请输入内容（1000字以内）","Nhập nội dung (tối đa 1000 ký tự)"],
+["취소","Cancel","キャンセル","取消","Hủy"],
+["등록","Post","投稿","发布","Đăng"],
+["← 목록","← List","← 一覧","← 列表","← Danh sách"],
+["댓글 {0}","Comments {0}","コメント {0}","评论 {0}","Bình luận {0}"],
+["댓글 등록","Post comment","コメントを投稿","发表评论","Gửi bình luận"],
+["댓글을 입력하세요","Write a comment","コメントを入力","请输入评论","Nhập bình luận"],
+["아직 글이 없어요. 첫 글을 남겨 보세요.","No posts yet. Be the first to write one.","まだ投稿がありません。最初の投稿をしてみましょう。","还没有帖子，来发第一篇吧。","Chưa có bài viết. Hãy viết bài đầu tiên."],
+["불러오는 중...","Loading...","読み込み中...","加载中...","Đang tải..."],
+["글을 불러오는 중이에요...","Loading the post...","投稿を読み込み中...","正在加载帖子...","Đang tải bài viết..."],
+["커뮤니티는 Claude 안에서 로그인해 열은 화면에서만 사용할 수 있어요.","The community works only on a screen opened inside Claude while signed in.","コミュニティはClaude内でログインして開いた画面でのみ使えます。","社区仅在Claude内登录后打开的页面中可用。","Cộng đồng chỉ dùng được khi mở trong Claude và đã đăng nhập."],
+["읽기만 할 수 있어요. 글쓰기는 기여자 권한이 필요해요.","Read-only. Writing requires contributor access.","閲覧のみ可能です。投稿には投稿者権限が必要です。","仅可阅读，发帖需要贡献者权限。","Chỉ xem được. Cần quyền cộng tác viên để viết bài."],
+["커뮤니티를 불러오지 못했어요. 잠시 후 다시 열어 주세요.","Could not load the community. Please reopen it shortly.","コミュニティを読み込めませんでした。しばらくしてからもう一度開いてください。","无法加载社区，请稍后重新打开。","Không tải được cộng đồng. Vui lòng mở lại sau."],
+["커뮤니티를 불러오지 못했어요.","Could not load the community.","コミュニティを読み込めませんでした。","无法加载社区。","Không tải được cộng đồng."],
+["제목과 내용을 입력해 주세요.","Please enter a title and content.","タイトルと内容を入力してください。","请输入标题和内容。","Vui lòng nhập tiêu đề và nội dung."],
+["글쓰기 권한이 없어요. 공유할 때 기여자 권한이 필요해요.","No permission to post. Contributor access is needed when sharing.","投稿権限がありません。共有時に投稿者権限が必要です。","没有发帖权限，分享时需授予贡献者权限。","Không có quyền đăng bài. Cần cấp quyền cộng tác viên khi chia sẻ."],
+["댓글 권한이 없어요.","No permission to comment.","コメント権限がありません。","没有评论权限。","Không có quyền bình luận."],
+["댓글을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.","Could not save the comment. Please try again shortly.","コメントを保存できませんでした。しばらくしてからお試しください。","评论保存失败，请稍后重试。","Không lưu được bình luận. Vui lòng thử lại sau."],
+["삭제하지 못했어요. 잠시 후 다시 시도해 주세요.","Could not delete. Please try again shortly.","削除できませんでした。しばらくしてからお試しください。","删除失败，请稍后重试。","Không xóa được. Vui lòng thử lại sau."],
+["농부","Farmer","農家","农友","Nông dân"],
+["방금","just now","たった今","刚刚","vừa xong"],
+["{0}분 전","{0} min ago","{0}分前","{0}分钟前","{0} phút trước"],
+["{0}시간 전","{0} h ago","{0}時間前","{0}小时前","{0} giờ trước"],
+["마이페이지는 준비 중이에요.","My page is coming soon.","マイページは準備中です。","“我的”页面准备中。","Trang cá nhân sắp ra mắt."],
+["농사직설 · 작물 진단 결과","Nongsa Jikseol · Crop diagnosis","農事直説・作物診断結果","农事直说 · 作物诊断结果","Nongsa Jikseol · Kết quả chẩn đoán"],
+["[농사직설 진단 결과]","[Nongsa Jikseol diagnosis]","[農事直説 診断結果]","[农事直说 诊断结果]","[Kết quả chẩn đoán Nongsa Jikseol]"],
+["작물: ","Crop: ","作物: ","作物：","Cây trồng: "],
+["상태: ","Status: ","状態: ","状态：","Tình trạng: "],
+["확신도","confidence","確信度","把握度","độ tin cậy"],
+["의심 병해충: ","Suspected: ","疑われる病害虫: ","疑似病虫害：","Nghi ngờ: "],
+["대책:","What to do:","対策:","对策：","Biện pháp:"],
+["농약 안내: ","Pesticide notes: ","農薬の案内: ","农药提示：","Lưu ý thuốc BVTV: "]
+],PD=[["확신이 낮아요.","Low confidence.","確信度が低いです。","把握度较低。","Độ tin cậy thấp."],["다른 각도에서 한 번 더 찍어 주세요.","Please take another photo from a different angle.","別の角度からもう一度撮影してください。","请换个角度再拍一次。","Hãy chụp lại từ góc khác."]],MAP={},TPL=[];
+ROWS.forEach(function(r){
+  if(r[0].indexOf("{0}")>=0){TPL.push([new RegExp(r[0].replace(/[.*+?^$()|[\]\\]/g,"\\$&").replace("{0}","(\\d+)")),r])}
+  else MAP[r[0]]=r;
+});
+function tr(s){
+  if(!LI||s==null)return s;
+  s=String(s);var k=s.trim(),r=MAP[k];
+  if(r&&r[LI])return s.replace(k,r[LI]);
+  for(var i=0;i<TPL.length;i++){var t=TPL[i];if(t[0].test(s))return s.replace(t[0],t[1][LI].replace("{0}","$1"))}
+  for(var j=0;j<PD.length;j++){if(s.indexOf(PD[j][0])>=0)s=s.split(PD[j][0]).join(PD[j][LI])}
+  return s;
+}
+var PK=["[농사직설 진단 결과]","농사직설 · 작물 진단 결과","AI 참고용 진단입니다. 농약은 등록 여부와 사용 기준을 확인한 뒤 사용하세요.","의심 병해충: ","농약 안내: ","대책:","작물: ","상태: ","확신도","의심 병해충","농약 안내","대책","작물 미확인","미확인","정상","주의","이상","판단불가"];
+function ptr(s){
+  if(!LI)return s;
+  s=String(s);
+  PK.forEach(function(k){var r=MAP[k];if(r&&r[LI])s=s.split(k).join(r[LI])});
+  return s;
+}
+function tnode(n){
+  if(n.__k===undefined)n.__k=n.nodeValue;
+  var v=tr(n.__k);
+  if(n.nodeValue!==v)n.nodeValue=v;
+}
+function aone(el,a){
+  var cur=el.getAttribute(a);if(cur==null)return;
+  var st=el.__a||(el.__a={});
+  if(st[a]===undefined||(cur!==st[a]&&cur!==tr(st[a])))st[a]=cur;
+  var v=tr(st[a]);if(cur!==v)el.setAttribute(a,v);
+}
+function walk(root){
+  if(root.nodeType===3){tnode(root);return}
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,arr=[];
+  while((n=w.nextNode())){var pn=n.parentNode&&n.parentNode.nodeName;if(pn!=="SCRIPT"&&pn!=="STYLE")arr.push(n)}
+  arr.forEach(tnode);
+  if(root.nodeType===1){
+    if(root.hasAttribute&&root.hasAttribute("placeholder"))aone(root,"placeholder");
+    Array.prototype.forEach.call(root.querySelectorAll("[placeholder]"),function(e){aone(e,"placeholder")});
+  }
+}
+var OB=new MutationObserver(function(ms){
+  if(!LI)return;
+  ms.forEach(function(m){
+    if(m.type==="attributes"){aone(m.target,"placeholder");return}
+    Array.prototype.forEach.call(m.addedNodes,function(n){if(n.nodeType===3||n.nodeType===1)walk(n)});
+  });
+});
+function setLang(i,save){
+  LI=i;LT=LTG[i];
+  var sel=$("lang");if(sel)sel.selectedIndex=i;
+  document.documentElement.lang=LN[i];
+  document.title=LI?"Nongsa Jikseol · Crop Doctor":"농사직설 · 작물 닥터";
+  walk(document.body);
+  if(save){try{localStorage.setItem("nongsa-lang",String(i))}catch(e){}}
+}
+function initLang(){
+  MAP["의심 병해충"]=MAP["의심되는 병해충"];MAP["미확인"]=MAP["작물 미확인"];
+  var i=-1;
+  try{var sv=localStorage.getItem("nongsa-lang");if(sv!==null&&sv!==""&&LN[+sv])i=+sv}catch(e){}
+  if(i<0){
+    var l=String((navigator.languages&&navigator.languages[0])||navigator.language||"ko").toLowerCase();
+    i=l.indexOf("ko")===0?0:l.indexOf("ja")===0?2:l.indexOf("zh")===0?3:l.indexOf("vi")===0?4:1;
+  }
+  OB.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["placeholder"]});
+  $("lang").onchange=function(){setLang(this.selectedIndex,true)};
+  setLang(i,false);
+}
+function h(tag,txt,cls){var n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n}
+function imgEl(src,alt,cls){var m=document.createElement("img");m.src=src;m.alt=alt;if(cls)m.className=cls;return m}
+function msg(t){return h("p",t,"msg")}
+function sc(s){return s==="정상"?"t-ok":(s==="이상"?"t-bad":"t-warn")}
+function bar(c,cls){var b=h("div",null,cls||"bar"),i=document.createElement("i");i.style.width=Math.max(0,Math.min(100,c))+"%";b.appendChild(i);return b}
+function fmt(t){var d=new Date(t),p=function(n){return("0"+n).slice(-2)};return d.getFullYear()+"."+p(d.getMonth()+1)+"."+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())}
+
+function view(v,t){
+  app.setAttribute("data-v",v);
+  var on=t||(v==="log"?"t2":(v==="help"?"th":(v==="comm"?"t3":"t1")));
+  ["t1","t2","th","t3","t4"].forEach(function(id){$(id).className=id===on?"on":""});
+  window.scrollTo(0,0);
+}
+function back(){job++;view("home")}
+function showNode(node){
+  view("result");out.textContent="";
+  var c=h("div",null,"card");c.appendChild(node);
+  var b=h("button","다시 진단하기","btn");b.type="button";b.onclick=back;c.appendChild(b);
+  out.appendChild(c);
+}
+
+function shrink(file){
+  return new Promise(function(res,rej){
+    var img=new Image(),u=URL.createObjectURL(file);
+    img.onload=function(){
+      var s=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement("canvas");
+      c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(function(b){b?res(b):rej(new Error("변환 실패"))},"image/jpeg",0.85);
+    };
+    img.onerror=function(){rej(new Error("사진을 열 수 없어요"))};
+    img.src=u;
+  });
+}
+function pick(e){
+  var inp=e.target,f=inp.files&&inp.files[0];
+  if(!f)return;
+  shrink(f).then(function(b){
+    inp.value="";blob=b;
+    if(purl)URL.revokeObjectURL(purl);
+    purl=URL.createObjectURL(b);
+    run();
+  }).catch(function(err){inp.value="";showNode(msg(err.message||"사진을 열 수 없어요"))});
+}
+$("cam").addEventListener("change",pick);
+$("alb").addEventListener("change",pick);
+$("camBtn").addEventListener("click",function(){$("cam").click()});
+
+function loadLog(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
+function saveLog(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
+function thumb(b){return new Promise(function(res){var img=new Image(),u=URL.createObjectURL(b);img.onload=function(){var s=Math.min(1,240/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",0.6))};img.onerror=function(){res("")};img.src=u})}
+function addLog(r,b){
+  thumb(b).then(function(t){
+    var a=loadLog();
+    a.unshift({t:Date.now(),crop:r.crop||"",status:r.status||"",disease:r.disease||"",conf:Number(r.confidence)||0,note:"",img:t});
+    a=a.slice(0,30);
+    if(!saveLog(a)){a=a.slice(0,10);saveLog(a)}
+    drawLog();
+  });
+}
+function drawLog(){
+  var a=loadLog(),box=$("log"),rec=$("recent");
+  box.textContent="";rec.textContent="";
+  if(!a.length){
+    rec.appendChild(h("div","아직 진단 기록이 없어요. 위 버튼으로 첫 진단을 시작해 보세요.","empty"));
+    box.appendChild(msg("아직 기록이 없어요. 진단하면 자동으로 쌓여요."));
+    return;
+  }
+  a.slice(0,6).forEach(function(e){
+    var c=h("div",null,"rc");c.onclick=function(){view("log")};
+    if(e.img)c.appendChild(imgEl(e.img,"진단 사진"));
+    var d=h("div");
+    d.appendChild(h("b",e.crop||"작물 미확인"));
+    d.appendChild(h("span",tr(e.status||"-")+" · "+e.conf+"%","st "+sc(e.status)));
+    d.appendChild(bar(e.conf,"mini"));
+    d.appendChild(h("span",fmt(e.t).slice(0,10),"dt"));
+    c.appendChild(d);rec.appendChild(c);
+  });
+  a.forEach(function(e,i){
+    var row=h("div",null,"item");
+    if(e.img)row.appendChild(imgEl(e.img,"진단 사진"));
+    var tx=h("div",null,"it");
+    tx.appendChild(h("div",fmt(e.t),"dt"));
+    tx.appendChild(h("div",tr(e.crop||"작물 미확인")+" · "+tr(e.status||"-")+(e.disease&&e.disease!=="없음"?" · "+e.disease:"")));
+    var m=document.createElement("input");m.type="text";m.placeholder="메모 (예: 농약 살포, 물 줌)";m.value=e.note||"";m.maxLength=80;
+    m.addEventListener("change",function(){var b=loadLog();if(b[i]){b[i].note=m.value;saveLog(b)}});
+    tx.appendChild(m);row.appendChild(tx);
+    var del=h("button","삭제","del");del.type="button";
+    del.addEventListener("click",function(){var b=loadLog();b.splice(i,1);saveLog(b);drawLog()});
+    row.appendChild(del);box.appendChild(row);
+  });
+}
+
+function render(r){
+  var w=h("div");
+  if(purl)w.appendChild(imgEl(purl,"진단한 사진","rimg"));
+  var conf=Math.max(0,Math.min(100,Number(r.confidence)||0));
+  var top=h("div");
+  top.appendChild(h("strong",(r.crop||"작물 미확인")+"  "));
+  top.appendChild(h("span",r.status||"판단불가","tag "+sc(r.status)));
+  w.appendChild(top);
+  if(r.summary)w.appendChild(h("p",r.summary));
+  if(r.disease&&r.disease!=="없음"){w.appendChild(h("h2","의심되는 병해충"));w.appendChild(h("div",r.disease))}
+  w.appendChild(h("h2","진단 확신도 "+conf+"%"));
+  w.appendChild(bar(conf));
+  if(r.need_retake||conf<60)w.appendChild(h("div","확신이 낮아요. "+(r.retake_hint||"다른 각도에서 한 번 더 찍어 주세요."),"retake"));
+  if(r.solutions&&r.solutions.length){
+    w.appendChild(h("h2","대책"));
+    var u=h("ul");r.solutions.forEach(function(s){u.appendChild(h("li",s))});w.appendChild(u);
+  }
+  if(r.pesticide_note){w.appendChild(h("h2","농약 안내"));w.appendChild(h("div",r.pesticide_note))}
+  var sp=h("button","결과 읽어주기","btn alt");sp.type="button";
+  sp.onclick=function(){
+    try{
+      speechSynthesis.cancel();
+      var t=(r.crop||"")+". "+ptr(r.status||"판단불가")+". "+(r.summary||"")+" "+((r.solutions||[]).slice(0,3).join(". "));
+      var u2=new SpeechSynthesisUtterance(t);u2.lang=LT;speechSynthesis.speak(u2);
+    }catch(e){sp.textContent="이 기기에서는 음성을 쓸 수 없어요"}
+  };
+  w.appendChild(sp);
+  w.appendChild(shareRow(r));
+  w.appendChild(h("p","AI 참고용 진단입니다. 농약은 등록 여부와 사용 기준(희석 배수, 횟수, 수확 전 사용 중단 시기)을 확인한 뒤 사용하세요.","note"));
+  showNode(w);
+}
+
+function textOf(r){return ptr(textOf0(r))}
+function textOf0(r){
+  var L=["[농사직설 진단 결과]","작물: "+(r.crop||"미확인"),"상태: "+(r.status||"판단불가")+" (확신도 "+(Number(r.confidence)||0)+"%)"];
+  if(r.summary)L.push(r.summary);
+  if(r.disease&&r.disease!=="없음")L.push("의심 병해충: "+r.disease);
+  if(r.solutions&&r.solutions.length){L.push("대책:");r.solutions.forEach(function(s){L.push("- "+s)})}
+  if(r.pesticide_note)L.push("농약 안내: "+r.pesticide_note);
+  L.push("※ AI 참고용 진단입니다. 농약은 등록 여부와 사용 기준을 확인한 뒤 사용하세요.");
+  return L.join("\n");
+}
+function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i)};i.onerror=function(){rej(new Error("img"))};i.src=src})}
+function wrapText(ctx,s,max){var o=[];String(s).split("\n").forEach(function(p){var line="";for(var k=0;k<p.length;k++){var t=line+p[k];if(ctx.measureText(t).width>max&&line){o.push(line);line=p[k]}else line=t}o.push(line)});return o}
+var FF='"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+function makeCard(r,img){
+  var W=720,P=40,iw=W-2*P,m=document.createElement("canvas").getContext("2d"),items=[];
+  function T(s,size,wt,col,after){m.font=wt+" "+size+"px "+FF;items.push({k:"t",ls:wrapText(m,ptr(s),iw),size:size,wt:wt,col:col,after:after||0,lh:Math.round(size*1.5)})}
+  var conf=Math.max(0,Math.min(100,Number(r.confidence)||0));
+  var scol=r.status==="정상"?"#1b7a50":(r.status==="이상"?"#a3261d":"#8a5300");
+  T(r.crop||"작물 미확인",38,"700","#16302a",4);
+  T("상태: "+(r.status||"판단불가")+"  ·  확신도 "+conf+"%",24,"600",scol,10);
+  items.push({k:"bar",v:conf,h:14,after:16});
+  if(r.summary)T(r.summary,24,"400","#16302a",14);
+  if(r.disease&&r.disease!=="없음"){T("의심 병해충",22,"700","#1e8f6e",2);T(r.disease,24,"400","#16302a",14)}
+  if(r.solutions&&r.solutions.length){T("대책",22,"700","#1e8f6e",2);r.solutions.slice(0,4).forEach(function(s){T("• "+s,24,"400","#16302a",4)});items.push({k:"gap",h:10})}
+  if(r.pesticide_note){T("농약 안내",22,"700","#1e8f6e",2);T(r.pesticide_note,22,"400","#5f7a72",14)}
+  T("AI 참고용 진단입니다. 농약은 등록 여부와 사용 기준을 확인한 뒤 사용하세요.",20,"400","#5f7a72",0);
+  var ph=Math.round(Math.min(iw*0.75,iw*img.height/img.width)),sum=0;
+  items.forEach(function(it){sum+=it.k==="t"?it.ls.length*it.lh+it.after:(it.k==="bar"?it.h+it.after:it.h)});
+  var y0=84+ph+28,H=y0+sum+P;
+  var c=document.createElement("canvas");c.width=W;c.height=H;
+  var x=c.getContext("2d");x.textBaseline="top";
+  x.fillStyle="#fff";x.fillRect(0,0,W,H);
+  x.fillStyle="#1e8f6e";x.font="700 26px "+FF;x.fillText(ptr("농사직설 · 작물 진단 결과"),P,28);
+  x.fillStyle="#5f7a72";x.font="400 20px "+FF;x.textAlign="right";x.fillText(fmt(Date.now()),W-P,32);x.textAlign="left";
+  x.save();x.beginPath();if(x.roundRect)x.roundRect(P,84,iw,ph,16);else x.rect(P,84,iw,ph);x.clip();
+  var s=Math.max(iw/img.width,ph/img.height),sw=iw/s,sh=ph/s;
+  x.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,P,84,iw,ph);x.restore();
+  var y=y0;
+  items.forEach(function(it){
+    if(it.k==="t"){x.font=it.wt+" "+it.size+"px "+FF;x.fillStyle=it.col;it.ls.forEach(function(l){x.fillText(l,P,y);y+=it.lh});y+=it.after}
+    else if(it.k==="bar"){x.fillStyle="#d6e9df";x.fillRect(P,y,iw,it.h);x.fillStyle="#1e8f6e";x.fillRect(P,y,iw*it.v/100,it.h);y+=it.h+it.after}
+    else y+=it.h;
+  });
+  return c;
+}
+function saveImage(r,note){
+  use("downloads").then(function(dl){
+    if(!dl){note("이 화면에서는 저장할 수 없어요.");return}
+    return loadImg(purl).then(function(img){
+      var c=makeCard(r,img);
+      return new Promise(function(res){c.toBlob(res,"image/png")});
+    }).then(function(b){
+      if(!b)throw {code:"bad_request"};
+      var d=new Date(),p=function(n){return("0"+n).slice(-2)};
+      return dl.save({filename:"nongsa-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".png",data:b});
+    }).then(function(){note("저장했어요.")});
+  }).catch(function(e){
+    var c=e&&e.code;if(c==="declined")return;
+    note(c==="host_unavailable"?"이 앱에서는 저장할 수 없어요. 브라우저에서 열어 주세요.":"저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+  });
+}
+function shareResult(r,note,box){
+  var t=textOf(r);
+  function manual(){var ta=document.createElement("textarea");ta.readOnly=true;ta.value=t;ta.rows=7;ta.className="ta";box.appendChild(ta);ta.focus();ta.select();note("아래 글을 길게 눌러 복사하세요.")}
+  function fb(){
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){note("결과를 복사했어요. 붙여넣어 보내세요.")},manual);return}}catch(e){}
+    manual();
+  }
+  if(navigator.share){navigator.share({title:"농사직설 진단 결과",text:t}).catch(function(e){if(e&&e.name==="AbortError")return;fb()});return}
+  fb();
+}
+function shareRow(r){
+  var box=h("div"),row=h("div",null,"two"),st=h("p","","note");
+  var note=function(t){st.textContent=t};
+  var a=h("button","이미지로 저장","btn alt");a.type="button";a.onclick=function(){saveImage(r,note)};
+  var b=h("button","결과 공유","btn alt");b.type="button";b.onclick=function(){shareResult(r,note,box)};
+  row.appendChild(a);row.appendChild(b);box.appendChild(row);box.appendChild(st);
+  use("downloads").then(function(d){if(!d)a.style.display="none"}).catch(function(){});
+  return box;
+}
+
+function run(){
+  var id=++job,b=blob;
+  showNode(msg("작물을 살펴보고 있어요..."));
+  var prompt="당신은 농업 전문가를 돕는 작물 진단 보조입니다. 첨부된 사진을 보고 작물과 상태를 판단하세요."+
+    " 사진이 작물이 아니거나 너무 흐리면 status를 판단불가로 하고 need_retake를 true로 하세요."+
+    " 병명을 단정하지 말고 가능성으로 표현하세요. 농약은 상품명을 단정해 추천하지 말고, 성분 계열이나 방제 방법을 안내하며 등록 여부와 사용 기준 확인이 필요하다고 안내하세요."+
+    (LI===0?" 초보 농부가 이해할 쉬운 한국어로 답하세요.":" Write every text value in simple "+LNM[LI]+" that a beginner farmer can understand, except status, which must be exactly one of the Korean words 정상, 주의, 이상, 판단불가, and disease, which must be the Korean word 없음 when nothing is suspected.")+
+    " 오직 JSON만 출력하세요. 형식: {\"crop\":\"작물명\",\"status\":\"정상|주의|이상|판단불가\",\"summary\":\"한두 문장 상태 설명\",\"disease\":\"의심 병해충 또는 없음\",\"confidence\":0~100 정수,\"solutions\":[\"대책 최대 4개\"],\"pesticide_note\":\"농약 관련 안내\",\"need_retake\":true|false,\"retake_hint\":\"재촬영 안내\"}";
+  use("sample").then(function(s){
+    if(!s)throw {code:"none"};
+    return s.json(prompt,{images:[b],modelTier:"default",cache:false});
+  }).then(function(r){
+    if(id!==job)return;
+    render(r);addLog(r,b);
+  }).catch(function(e){
+    if(id!==job)return;
+    var c=e&&e.code,t="분석에 실패했어요. 잠시 후 다시 시도해 주세요.";
+    if(c==="none"||c==="not_granted")t="AI 진단은 Claude 안에서 열은 화면에서만 작동해요. 외부 브라우저에서는 사용할 수 없어요.";
+    if(c==="rate_limited")t="요청이 많아요. 잠시 후 다시 시도해 주세요.";
+    showNode(msg(t));
+  });
+}
+
+var hf="all";
+var HELP=[
+{st:"open",cat:"장학금",title:"2027년 1학기 청년창업농 대학장학금",sum:"등록금 전액과 학업장려금 250만 원을 지원해요.",due:"2027-01-05T17:00:00+09:00",rows:[["신청 기간","2026.12.01 10:00 ~ 2027.01.05 17:00"],["대상","일반대학 3·4학년, 전문대·농업계 대학 1학년 2학기 이상 재학생 중 만 40세 미만 (직전 학기 12학점 이상 이수, 성적 70점 이상)"],["신청처","농어촌희망재단 누리집"],["문의","02-6958-9475"]],note:"재단 게시판에 표시된 기간이 농식품부 보도자료와 다를 수 있어요. 신청 전에 재단 누리집에서 꼭 확인하세요.",links:[["보도자료 원문","https://www.mafra.go.kr/bbs/home/792/611768/download.do"],["농어촌희망재단","https://www.rhof.or.kr"]]},
+{st:"open",cat:"경남 · 지자체",title:"경남 농어업인수당 잔액 사용",sum:"받은 수당은 12월 31일이 지나면 남은 금액이 사라져요.",due:"2026-12-31T23:59:00+09:00",rows:[["사용 기한","2026.12.31까지"],["대상","경남 농어업경영체에 등록된 농어민"],["지급액","올해 1인 60만 원 (2인 가구 70만 원)"],["사용처","거주하는 시·군 안에서 농자재와 생활용품 구입"]],note:"경남 지역 소식이에요. 다른 지역은 아래 시·도 농민수당 안내를 확인하세요.",links:[["기사 보기","https://www.khan.co.kr/article/202611031429001"]]},
+{st:"run",cat:"직불금",title:"2026년 기본형 공익직불금 지급",sum:"11월 중순부터 지방정부별로 순차 지급하고 있어요.",rows:[["지급 규모","2조 3,788억 원, 129만 6천 농가·농업인 등"],["평균 지급액","면적 직불 기준 1인당 약 222만 원"],["변경점","지급 제외 농외소득 기준이 4,700만 원으로 상향"],["다음 신청","2027년 일정은 아직 확인되지 않았어요 (올해는 3.1~5.31 접수)"],["문의","1334 · 관할 읍·면·동 행정복지센터"]],links:[["보도자료 원문","https://www.mafra.go.kr/bbs/home/792/611414/download.do"]]},
+{st:"plan",cat:"청년농",title:"2027년 청년농 지원체계 개편 (안)",sum:"농식품부가 준비 중인 개편 방향이에요. 확정 전의 안이에요.",rows:[["주요 내용","예비농업인 역량강화 지원 신설, 청년농 재정리스크 관리 역량 강화, 후계·청년농 육성 정책사업 개편"],["영농정착지원사업","2027년 모집 공고는 아직 확인되지 않았어요 (2026년 사업은 2025년 11월 5일부터 모집)"],["문의","청년농업인 안내 콜센터 1670-0255"]],links:[["개편안 원문","https://www.mafra.go.kr/bbs/home/792/600726/download.do"],["2026년 모집 안내","https://www.mafra.go.kr/bbs/home/792/575810/artclView.do"]]},
+{st:"plan",cat:"지자체",title:"시·도 농민(공익)수당",sum:"지역 조례와 예산으로 운영되어 금액과 신청 시기가 지역마다 달라요.",rows:[["신청 시기","많은 지역이 연초에 정기 신청을 받아요. 올해분은 마감된 곳이 많아요"],["확인 방법","주소지 시·군·구청 누리집에서 농어민수당 또는 농민공익수당 공고 검색"],["준비 서류","농업경영체 등록확인서 (정부24에서 발급)"],["참고","공익직불금과 별개 제도예요"]],links:[["정부24","https://www.gov.kr"]]},
+{st:"plan",cat:"지자체",title:"지자체 영농 지원사업 공고 확인",sum:"유기질비료 등 지원사업은 시·군마다 신청 기간이 달라요.",rows:[["예시","경기 안성시는 2027년도 유기질비료 추가·변경 신청을 12월 4일까지 받았어요"],["확인 방법","농지 소재지 시·군 농업기술센터와 읍·면·동 행정복지센터 공지"]],links:[["기사 보기","https://www.newspim.com/news/view/20261102000987"]]}
+];
+function dueOf(iso){var d=Math.ceil((Date.parse(iso)-Date.now())/864e5);return d<0?"마감":"D-"+d}
+function drawHelp(){
+  var box=$("hlist");box.textContent="";
+  HELP.filter(function(x){return hf==="all"||x.st===hf}).forEach(function(x){
+    var c=h("div",null,"hc"),top=h("div",null,"hct");
+    top.appendChild(h("span",x.cat,"hcat"));
+    if(x.due){var lb=dueOf(x.due);top.appendChild(h("span",lb,"hdue"+(lb==="마감"?" over":"")))}
+    else top.appendChild(h("span",x.st==="run"?"진행 중":"참고","hdue ok"));
+    c.appendChild(top);
+    c.appendChild(h("b",x.title,"hct2"));
+    c.appendChild(h("p",x.sum,"hs"));
+    var dlist=h("dl");
+    x.rows.forEach(function(r){dlist.appendChild(h("dt",r[0]));dlist.appendChild(h("dd",r[1]))});
+    c.appendChild(dlist);
+    if(x.note)c.appendChild(h("div",x.note,"retake"));
+    var ln=h("div",null,"hl");
+    x.links.forEach(function(l){var a=h("a",l[0]);a.href=l[1];a.target="_blank";a.rel="noopener noreferrer";ln.appendChild(a)});
+    c.appendChild(ln);box.appendChild(c);
+  });
+}
+Array.prototype.forEach.call(document.querySelectorAll(".chips button"),function(b){
+  b.onclick=function(){
+    hf=b.getAttribute("data-f");
+    Array.prototype.forEach.call(document.querySelectorAll(".chips button"),function(x){x.className=x===b?"on":""});
+    drawHelp();
+  };
+});
+var dbR=null,usr=null,myId=null,canW=false,isOwn=false,cU=null,cf="all",posts=[],coms=[],names={},curPost=null;
+function nm(id){return names[id]||"농부"}
+function rel(t){var s=Math.floor((Date.now()-t)/1000);if(s<60)return"방금";if(s<3600)return Math.floor(s/60)+"분 전";if(s<86400)return Math.floor(s/3600)+"시간 전";return fmt(t).slice(0,10)}
+function cmsg(t){$("cmsg").textContent=t||""}
+function showC(w){
+  $("cList").style.display=w==="list"?"":"none";$("cNew").style.display=w==="new"?"":"none";$("cDet").style.display=w==="det"?"":"none";
+  if(w!=="det"){if(cU){cU();cU=null}curPost=null}
+  window.scrollTo(0,0);
+}
+function postById(id){for(var i=0;i<posts.length;i++)if(posts[i].id===id)return posts[i];return null}
+function loadNames(ids){
+  if(!usr)return;
+  var need=ids.filter(function(i,k){return i&&!(i in names)&&ids.indexOf(i)===k});
+  if(!need.length)return;
+  usr.profiles(need).then(function(ps){
+    need.forEach(function(i){names[i]=(ps&&ps[i]&&ps[i].name)||""});
+    drawPosts();if(curPost)drawDet();
+  }).catch(function(){});
+}
+function drawPosts(){
+  var box=$("cposts");box.textContent="";
+  var a=posts.filter(function(p){return cf==="all"||p.cat===cf});
+  if(!a.length){box.appendChild(h("div","아직 글이 없어요. 첫 글을 남겨 보세요.","empty"));return}
+  a.forEach(function(p){
+    var c=h("div",null,"hc");c.style.cursor="pointer";c.onclick=function(){openPost(p.id)};
+    var top=h("div",null,"hct");top.appendChild(h("span",p.cat||"자유","hcat"));top.appendChild(h("span",rel(p.ts),"dt"));
+    c.appendChild(top);c.appendChild(h("b",p.title,"hct2"));
+    c.appendChild(h("p",(p.body||"").slice(0,80),"hs"));
+    c.appendChild(h("div",nm(p.uid)+" · 댓글 "+(p.cc||0),"dt"));
+    box.appendChild(c);
+  });
+}
+function drawDet(){
+  var box=$("cDet"),keep=$("cin")?$("cin").value:"";
+  box.textContent="";
+  var back=h("button","← 목록","btn alt");back.type="button";back.style.cssText="width:auto;margin:12px 0 0;padding:8px 16px;font-size:14px";back.onclick=function(){showC("list")};
+  box.appendChild(back);
+  var p=postById(curPost);
+  if(!p){box.appendChild(msg("글을 불러오는 중이에요..."));return}
+  var c=h("div",null,"card");
+  var top=h("div",null,"hct");top.appendChild(h("span",p.cat||"자유","hcat"));top.appendChild(h("span",rel(p.ts),"dt"));
+  c.appendChild(top);c.appendChild(h("b",p.title,"hct2"));c.appendChild(h("div",nm(p.uid),"dt"));c.appendChild(h("p",p.body,"pw"));
+  if(myId&&(myId===p.uid||isOwn)){var d=h("button","삭제","del");d.type="button";d.onclick=function(){delPost(p)};c.appendChild(d)}
+  box.appendChild(c);
+  var cc=h("div",null,"card");cc.appendChild(h("h2","댓글 "+coms.length));
+  coms.forEach(function(x){var r=h("div",null,"item"),t=h("div",null,"it");t.appendChild(h("div",nm(x.uid)+" · "+rel(x.ts),"dt"));t.appendChild(h("div",x.text,"pw"));r.appendChild(t);cc.appendChild(r)});
+  if(canW){
+    var inp=document.createElement("input");inp.id="cin";inp.className="fi";inp.placeholder="댓글을 입력하세요";inp.maxLength=300;inp.value=keep;cc.appendChild(inp);
+    var b=h("button","댓글 등록","btn");b.type="button";b.onclick=addCom;cc.appendChild(b);
+    var er=h("p","","note");er.id="cerr";cc.appendChild(er);
+  }
+  box.appendChild(cc);
+}
+function openPost(id){
+  curPost=id;coms=[];showC("det");drawDet();
+  if(cU)cU();
+  cU=dbR.collection("posts/"+id+"/comments").orderBy("ts","asc").limit(200).onSnapshot(function(s){
+    coms=s.docs.map(function(d){return Object.assign({},d.data(),{id:d.id})});
+    loadNames(coms.map(function(x){return x.uid}));
+    if(curPost===id)drawDet();
+  },function(){});
+}
+function addCom(){
+  var t=$("cin").value.trim(),p=postById(curPost);
+  if(!t)return;
+  dbR.collection("posts/"+curPost+"/comments").add({uid:myId,text:t.slice(0,300),ts:Date.now()}).then(function(){
+    $("cin").value="";
+    if(p)return dbR.doc("posts/"+p.id).update({cc:(p.cc||0)+1});
+  }).catch(function(e){if($("cerr"))$("cerr").textContent=e&&e.code==="invalid_argument"?"댓글 권한이 없어요.":"댓글을 저장하지 못했어요. 잠시 후 다시 시도해 주세요."});
+}
+function delPost(p){
+  Promise.all(coms.map(function(x){return dbR.doc("posts/"+p.id+"/comments/"+x.id).delete()}))
+    .then(function(){return dbR.doc("posts/"+p.id).delete()})
+    .then(function(){showC("list")})
+    .catch(function(){showC("list");cmsg("삭제하지 못했어요. 잠시 후 다시 시도해 주세요.")});
+}
+function savePost(){
+  var t=$("ntitle").value.trim(),b=$("nbody").value.trim();
+  if(!t||!b){$("nerr").textContent="제목과 내용을 입력해 주세요.";return}
+  $("nsave").disabled=true;
+  dbR.collection("posts").add({uid:myId,cat:$("ncat").value,title:t.slice(0,60),body:b.slice(0,1000),ts:Date.now(),cc:0}).then(function(){
+    $("ntitle").value="";$("nbody").value="";$("nerr").textContent="";showC("list");
+  }).catch(function(e){
+    $("nerr").textContent=e&&e.code==="invalid_argument"?"글쓰기 권한이 없어요. 공유할 때 기여자 권한이 필요해요.":"저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+  }).then(function(){$("nsave").disabled=false});
+}
+function initComm(){
+  if(initComm.done)return;initComm.done=true;
+  cmsg("불러오는 중...");
+  Promise.all([use("db"),use("user")]).then(function(r){
+    dbR=r[0];usr=r[1];
+    if(!dbR){cmsg("커뮤니티는 Claude 안에서 로그인해 열은 화면에서만 사용할 수 있어요.");$("cwrite").style.display="none";return null}
+    return Promise.all([usr?usr.id():null,usr?usr.can("data.write"):null,usr?usr.isOwner():false]);
+  }).then(function(v){
+    if(!v)return;
+    myId=v[0];canW=v[1]!==false&&!!myId;isOwn=!!v[2];
+    cmsg(canW?"":"읽기만 할 수 있어요. 글쓰기는 기여자 권한이 필요해요.");
+    if(!canW)$("cwrite").style.display="none";
+    dbR.collection("posts").orderBy("ts","desc").limit(60).onSnapshot(function(s){
+      posts=s.docs.map(function(d){return Object.assign({},d.data(),{id:d.id})});
+      loadNames(posts.map(function(p){return p.uid}));
+      drawPosts();
+      if(curPost)drawDet();
+    },function(){cmsg("커뮤니티를 불러오지 못했어요. 잠시 후 다시 열어 주세요.")});
+  }).catch(function(){cmsg("커뮤니티를 불러오지 못했어요.")});
+}
+$("cwrite").onclick=function(){$("nerr").textContent="";showC("new")};
+$("ncancel").onclick=function(){showC("list")};
+$("nsave").onclick=savePost;
+Array.prototype.forEach.call(document.querySelectorAll(".chips2 button"),function(b){
+  b.onclick=function(){
+    cf=b.getAttribute("data-c");
+    Array.prototype.forEach.call(document.querySelectorAll(".chips2 button"),function(x){x.className=x===b?"on":""});
+    drawPosts();
+  };
+});
+$("th").onclick=function(){drawHelp();view("help")};
+drawHelp();
+$("t1").onclick=function(){job++;view("home")};
+$("t2").onclick=function(){drawLog();view("log")};
+$("t3").onclick=function(){view("comm");initComm()};
+$("t4").onclick=function(){$("soonmsg").textContent="마이페이지는 준비 중이에요.";view("soon","t4")};
+$("more").onclick=function(){drawLog();view("log")};
+drawLog();
+initLang();
+</script>
+</body>
+</html>
